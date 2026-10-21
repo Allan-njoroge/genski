@@ -62,45 +62,95 @@ A task to rename a variable loads almost nothing. A task to design a new feature
 
 ---
 
-## The skills
+## Installation
 
-genski's skills are organised in two layers.
+Each top-level folder in this repo (`software-design/`, `testing/`, `security/`, and so on) is one skill. Installing genski means putting those folders where your coding agent looks for skills. Agents look in two kinds of place:
 
-### Core skills
+- **Global (user) skills**: available in every project on your machine.
+- **Project skills**: committed inside one repository, so everyone who works on it gets the same skills.
 
-Core skills hold the principles true for all software, whether frontend, backend, or tooling. They shape nearly every line an agent writes.
+### Option 1: one command, any agent
 
-**`software-design`** teaches agents to manage complexity, which is the central challenge of software. It covers dividing systems into modules with clear boundaries and clear data ownership, keeping modules loosely connected, building modules with simple interfaces that hide rich functionality, designing data types so invalid states can't exist, separating pure business logic from side effects, applying the SOLID principles, and resisting unnecessary abstraction.
+The open-source [`skills`](https://github.com/vercel-labs/skills) CLI knows where each agent keeps its skills. It asks which agents you use and installs genski for them:
 
-**`code-quality`** teaches agents to write code that is easy to read and change: clear names, focused functions, predictable behaviour, and code that a newcomer can follow. It also covers recognising problems in existing code and improving it in small, safe steps.
+```bash
+npx skills add Allan-njoroge/genski
+```
 
-**`error-handling`** teaches agents to detect problems early, stop clearly, and handle failures in the right place. It separates business errors, such as an insufficient balance, from technical errors, such as a lost database connection, and translates each into the right response at the edge of the system.
+You need [Node.js](https://nodejs.org) for this. If you'd rather not use it, follow Option 2.
 
-**`testing`** teaches agents to write tests that give real confidence: many fast, focused tests and fewer slow, broad ones; tests that are independent and repeatable; a consistent structure in every test; and tests that check behaviour, so code can be improved without rewriting them.
+### Option 2: clone and copy
 
-**`security`** teaches agents to treat every input as untrusted, check permissions on every action, grant each part of a system only the access it needs, keep secrets out of code, and build several layers of protection so no single mistake becomes a breach.
+**1. Clone the repo** somewhere permanent, for example your home folder:
 
-**`code-review`** teaches agents to review code the way a careful senior engineer would, checking for correctness, clarity, design, security, and test coverage, and giving feedback that improves the overall health of the codebase.
+```bash
+git clone https://github.com/Allan-njoroge/genski.git ~/genski
+```
 
-**`git-workflow`** teaches agents to make small, focused commits with clear messages, and to prepare changes that are easy for others to review.
+**2. Find your agent's skills folder** in the table below.
 
-**`decisions`** teaches agents to identify what matters most for a system, such as performance, security, or ease of change, before designing it; to treat hard-to-reverse decisions with extra care; and to record significant decisions so future readers, human or agent, understand why things are the way they are.
+| Agent | Global skills folder | Project skills folder |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| OpenAI Codex | `~/.agents/skills/` | `.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` | `.gemini/skills/` or `.agents/skills/` |
+| Google Antigravity | `~/.gemini/config/skills/` (older versions: `~/.gemini/antigravity/skills/`) | `.agents/skills/` |
+| Cursor | `~/.cursor/skills/` | `.cursor/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` | `.github/skills/` |
+| Any other agent that supports [Agent Skills](https://agentskills.io) | see its docs | see its docs |
 
-### Domain skills
+`~` means your home folder: `/Users/<you>` on macOS, `/home/<you>` on Linux, `C:\Users\<you>` on Windows. Many agents now also read `.agents/skills/`, which makes it a good shared choice when a team uses more than one agent.
 
-Domain skills hold practices specific to one kind of software. They build on the core skills and add what is particular to their area.
+**3. Copy the skills into that folder.** Set `TARGET` to the folder from the table, then run the commands for your system. They copy every folder that contains a `SKILL.md`.
 
-**`backend-api-design`** teaches agents to design APIs that are predictable and safe to use: resources and methods that follow HTTP conventions, correct status codes, consistent error responses, pagination on lists, operations that are safe to retry, and versioning that protects existing clients.
+macOS / Linux / Git Bash:
 
-**`backend-data`** teaches agents to work with data safely: grouping operations that must succeed or fail together, evolving database schemas without downtime, keeping data and messages consistent with each other, and writing queries that stay fast as data grows.
+```bash
+TARGET=~/.claude/skills        # change to your agent's folder
+mkdir -p "$TARGET"
+for d in ~/genski/*/; do
+  [ -f "$d/SKILL.md" ] && cp -r "$d" "$TARGET/"
+done
+```
 
-**`backend-reliability`** teaches agents to build services that stay up when things around them fail: timeouts on every external call, careful retries, stopping calls to services that are down, and keeping core features working when secondary ones fail.
+Windows (PowerShell):
 
-**`backend-observability`** teaches agents to build systems that explain themselves: structured logs, meaningful metrics, and request tracing, so problems can be found and understood quickly in production.
+```powershell
+$Target = "$HOME\.claude\skills"   # change to your agent's folder
+New-Item -ItemType Directory -Force $Target | Out-Null
+Get-ChildItem "$HOME\genski" -Directory |
+  Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
+  ForEach-Object { Copy-Item $_.FullName $Target -Recurse -Force }
+```
 
-**`frontend-components`** teaches agents to build interface components that are focused, reusable, and predictable, with clear handling of state and rendering.
+For a **project install**, run the same commands from your project's root with a relative target such as `.claude/skills` or `.agents/skills`, then commit the folder so your teammates get the skills too.
 
-**`frontend-accessibility`** teaches agents to build interfaces that everyone can use, including people who navigate by keyboard or use screen readers, following the WCAG guidelines.
+**4. Restart your agent** (or start a new session) so it discovers the new skills. Most agents can list what they loaded, for example `/skills` in Claude Code and Gemini CLI. Then try a task such as *"add an endpoint to create orders"* and the agent should pick up `backend-api-design`, `software-design`, and the other relevant skills on its own.
+
+### Staying up to date
+
+To update a copied install, pull the latest version and copy again:
+
+```bash
+cd ~/genski && git pull
+```
+
+Or, on macOS and Linux, link the skills instead of copying them, so a `git pull` updates every agent at once:
+
+```bash
+for d in ~/genski/*/; do
+  [ -f "$d/SKILL.md" ] && ln -sfn "${d%/}" "$TARGET/$(basename "$d")"
+done
+```
+
+### Agents without skills support
+
+If your agent doesn't support Agent Skills yet, you can still use genski as plain instructions. Copy the skill folders into your project (for example into `docs/genski/`) and add a line like this to the project's `AGENTS.md`, or whichever instructions file your agent reads (`CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.github/copilot-instructions.md`):
+
+```markdown
+Before writing code, read the relevant skill in `docs/genski/` (each folder has a SKILL.md
+with a description of when to use it) and follow its rules.
+```
 
 ---
 
