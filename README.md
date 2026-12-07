@@ -28,6 +28,7 @@ The name is short for *general skills*.
 | [`frontend-components`](frontend-components/) | Component design, state, data fetching, effects, rendering performance | `security`, `testing` |
 | [`frontend-accessibility`](frontend-accessibility/) | WCAG 2.2 AA: semantics, keyboard, focus, ARIA, forms, contrast | |
 | [`writing-craft`](writing-craft/) | Writing, rewriting, and critiquing prose of any kind | |
+| [`search-optimization`](search-optimization/) | SEO, AEO, and GEO: citable content, schema, crawlability, off-site authority, AI visibility tracking | `frontend-accessibility`, `writing-craft`, `decisions` |
 
 "Often used with" lists the other skills a skill mentions by name (for example, "apply the `security` skill"). These are suggestions, not dependencies: every skill works on its own. If a mentioned skill isn't installed, the agent simply carries on without it.
 
@@ -155,7 +156,9 @@ Chat apps that support skills take a skill as an uploaded ZIP file.
   ```
 
   ```powershell
-  Compress-Archive -Path "$HOME\genski\testing" -DestinationPath "$HOME\testing.zip"
+  # Windows 10+ built-in tar. Avoid Compress-Archive on Windows PowerShell 5.1:
+  # it writes backslashes into ZIP paths, which uploads can reject.
+  cd "$HOME\genski"; tar -a -c -f testing.zip testing
   ```
 
 - **Without a clone**: download the repo ZIP from the green **Code** button on GitHub, unzip it, then right-click the skill's folder and choose *Compress* (macOS) or *Send to → Compressed (zipped) folder* (Windows).
